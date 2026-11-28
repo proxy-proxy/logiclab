@@ -1,4 +1,4 @@
-# LogicLab 2.0 — protótipo estilo *Turing Complete*, com APL
+# LogicLab — protótipo estilo *Turing Complete*, com APL
 
 Puzzle de conjuntos: dados `A` e `B`, escreva uma **expressão APL** que produza a saída esperada.
 O circuito no centro é só uma visualização (somente leitura) da árvore da expressão.
@@ -51,8 +51,3 @@ Valores são sempre vetores numéricos (escalar = vetor de 1 elemento; índice c
 - Monádicas: `∪` únicos · `~` não · `⍳` iota · `≢`/`⍴` tamanho · `⌽` inverter · `-` negar · `|` abs · `×` sinal
 - Diádicas: `∩ ∪ ~ ∊ ,` · `+ - × ÷ ⌈ ⌊` · `= ≠ < > ≤ ≥ ∧ ∨` · `/` comprimir
 - Redução `f/` (ex.: `+/`, `⌈/`), `⍬` (vetor vazio), `¯` (negativo), comentários com `⍝`.
-
-## Fora do escopo (por ser protótipo)
-
-Matrizes/rank > 1, indexação `A[i]`, atribuição `←`, funções definidas pelo usuário, `⍵⍺`, operadores além de `/`.
-O circuito é uma árvore: uma variável usada duas vezes aparece como dois nós de entrada.
