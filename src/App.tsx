@@ -322,7 +322,7 @@ export default function App() {
               inputValues={kase.inputs}
               stale={parsed.kind === 'error'}
               outcome={outcome}
-              placeholder="Escreva uma expressão para ver o circuito."
+              placeholder="Escreva uma expressão para ver a Árvore."
             />
           )}
 

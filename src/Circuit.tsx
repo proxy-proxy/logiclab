@@ -188,7 +188,7 @@ export function Circuit({ ast, ev, inputNames, inputValues, stale, outcome, plac
 
   return (
     <div className={'circuit' + (stale ? ' stale' : '')}>
-      <svg viewBox={`0 0 ${cw} ${ch}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Circuito da expressão (somente leitura)">
+      <svg viewBox={`0 0 ${cw} ${ch}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Árvore da expressão (somente leitura)">
         <g transform={`translate(${ox},${oy})`}>
           {g.wires.map((w) => (
             <path key={w.key} d={path(w.from, w.to, w.slot)} className={`wire ${sigOf(w.from)}`} />
@@ -258,7 +258,7 @@ export function Circuit({ ast, ev, inputNames, inputValues, stale, outcome, plac
 
       <div className="inspector" aria-live="polite">
         {stale ? (
-          <span className="warn">Expressão inválida — exibindo o último circuito válido.</span>
+          <span className="warn">Expressão inválida — exibindo a última árvore válida.</span>
         ) : ev?.error ? (
           <span className="bad">⚠ {ev.error.message}</span>
         ) : hovered ? (
