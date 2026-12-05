@@ -127,9 +127,9 @@ export function TruthTable({ ast, inputNames, stale, placeholder }: Props) {
           <table className="tt" aria-label="Tabela-verdade da expressão com subexpressões">
             <thead>
               <tr>
-                {inputNames.map((n) => <th key={n} className="tin">{n}</th>)}
+                {inputNames.map((n, k) => <th key={n} className="tin" style={{ '--i': k } as React.CSSProperties}>{n}</th>)}
                 {steps.map((step, i) => (
-                  <th key={i} className={'tmid' + (i === 0 ? ' first' : '')}>{step.label}</th>
+                  <th key={i} className={'tmid' + (i === 0 ? ' first' : '')} title={step.label}><span className="tlabel">{step.label}</span></th>
                 ))}
                 {cols.map((c, i) => <th key={c} className={'tout' + (steps.length === 0 && i === 0 ? ' first' : '')}>{c}</th>)}
               </tr>
@@ -137,7 +137,7 @@ export function TruthTable({ ast, inputNames, stale, placeholder }: Props) {
             <tbody>
               {rows.map((r, ri) => (
                 <tr key={ri} className={r.error ? 'err' : ''}>
-                  {r.bits.map((b, k) => <td key={k} className={'tin ' + (b ? 'one' : 'zero')}>{b}</td>)}
+                  {r.bits.map((b, k) => <td key={k} className={'tin ' + (b ? 'one' : 'zero')} style={{ '--i': k } as React.CSSProperties}>{b}</td>)}
                   
                   {/* Colunas intermediárias (subexpressões) */}
                   {r.intermediates.map((val, k) => (

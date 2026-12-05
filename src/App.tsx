@@ -45,6 +45,20 @@ function load(): Saved {
 
 const countChars = (src: string) => src.replace(/⍝.*$/gm, '').replace(/\s+/g, '').length;
 
+/** true quando a largura da tela é de celular/tablet pequeno (mesmo ponto de quebra do CSS) */
+function useIsMobile(max = 900) {
+  const q = `(max-width: ${max}px)`;
+  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setM(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [q]);
+  return m;
+}
+
 export default function App() {
   const [saved, setSaved] = useState<Saved>(load);
   const [caseIdx, setCaseIdx] = useState(0);
@@ -52,6 +66,7 @@ export default function App() {
   const [showMap, setShowMap] = useState(true); // abre no mapa de níveis
   const [centerView, setCenterView] = useState<'circuit' | 'table'>('circuit'); // circuito ou tabela-verdade (todos os níveis)
   const [centerTab, setCenterTab] = useState<string>('challenge');
+  const mobile = useIsMobile();
   const [theme, setTheme] = useState<Theme>(initialTheme); // claro por padrão
   const taRef = useRef<HTMLTextAreaElement>(null);
   const lastGood = useRef<{ level: string; ast: AplNode } | null>(null);
@@ -217,6 +232,43 @@ export default function App() {
   const showTable = centerView === 'table';
   const doneCount = LEVELS.filter((l) => saved.solved[l.id]).length;
 
+  const tabsSection = (
+    <div className="center-tabs-section">
+      <div className="center-tabs-header" role="tablist" aria-label="Informações do nível">
+        <button
+          role="tab"
+          aria-selected={centerTab === 'challenge'}
+          className={'center-tab-btn' + (centerTab === 'challenge' ? ' on' : '')}
+          onClick={() => setCenterTab('challenge')}
+        >
+          Descrição do Desafio
+        </button>
+        
+        {level.hints && level.hints.map((_, index) => (
+          <button
+            key={index}
+            role="tab"
+            aria-selected={centerTab === `hint-${index}`}
+            className={'center-tab-btn' + (centerTab === `hint-${index}` ? ' on' : '')}
+            onClick={() => setCenterTab(`hint-${index}`)}
+          >
+            Dica {index + 1}
+          </button>
+        ))}
+      </div>
+
+      <div className="center-tab-body" role="tabpanel">
+        {centerTab === 'challenge' ? (
+          <p className="brief">{level.brief}</p>
+        ) : (
+          <p className="brief">
+            {level.hints && level.hints[parseInt(centerTab.split('-')[1], 10)]}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div className="app">
       {/* ─────────── header ─────────── */}
@@ -238,8 +290,6 @@ export default function App() {
             <strong>{level.title}</strong>
           </div>
         </div>
-
-        <p className="brief"></p>
 
         <div className="stats">
           {!sandbox && <span>Concluídos <b>{doneCount}/{LEVELS.length}</b></span>}
@@ -264,6 +314,8 @@ export default function App() {
       </header>
 
       <main className="board">
+        {mobile && <section className="panel briefpanel">{tabsSection}</section>}
+
         {/* ─────────── esquerda: editor + teclado ─────────── */}
         <aside className="panel left">
           <section>
@@ -326,41 +378,7 @@ export default function App() {
             />
           )}
 
-          {/* Abas abaixo do circuito: Descrição do Desafio e Dicas Dinâmicas */}
-          <div className="center-tabs-section">
-            <div className="center-tabs-header" role="tablist" aria-label="Informações do nível">
-              <button
-                role="tab"
-                aria-selected={centerTab === 'challenge'}
-                className={'center-tab-btn' + (centerTab === 'challenge' ? ' on' : '')}
-                onClick={() => setCenterTab('challenge')}
-              >
-                Descrição do Desafio
-              </button>
-              
-              {level.hints && level.hints.map((_, index) => (
-                <button
-                  key={index}
-                  role="tab"
-                  aria-selected={centerTab === `hint-${index}`}
-                  className={'center-tab-btn' + (centerTab === `hint-${index}` ? ' on' : '')}
-                  onClick={() => setCenterTab(`hint-${index}`)}
-                >
-                  Dica {index + 1}
-                </button>
-              ))}
-            </div>
-
-            <div className="center-tab-body" role="tabpanel">
-              {centerTab === 'challenge' ? (
-                <p className="brief">{level.brief}</p>
-              ) : (
-                <p className="brief">
-                  {level.hints && level.hints[parseInt(centerTab.split('-')[1], 10)]}
-                </p>
-              )}
-            </div>
-          </div>
+          {!mobile && tabsSection}
 
           {celebrate && (
             <div className="victory" role="dialog" aria-label="Nível concluído">
