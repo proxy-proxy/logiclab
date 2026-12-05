@@ -116,7 +116,7 @@ small { font-size: 11px; }
 
 .board {
   display: grid;
-  grid-template-columns: minmax(330px, 400px) minmax(0, 1fr) minmax(260px, 320px);
+  grid-template-columns: minmax(400px, 450px) minmax(0, 1fr) minmax(400px, 450px);
   gap: 14px; padding: 14px; min-height: 0;
 }
 .panel {

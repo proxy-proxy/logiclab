@@ -144,15 +144,18 @@ export const GLYPHS: GlyphInfo[] = [
   { glyph: '⊂', group: 'Conjuntos', dyad: 'Subconjunto próprio (A ⊂ B)', shortcut: 'f' },
   { glyph: '⊇', group: 'Conjuntos', dyad: 'Superconjunto (A ⊇ B)', shortcut: 'h' },
   { glyph: '⊃', group: 'Conjuntos', dyad: 'Superconjunto próprio (A ⊃ B)', shortcut: 'j' },
+
   { glyph: '∀', group: 'Quantificadores', monad: 'Para todo (todos ≠ 0)', shortcut: 'a' },
   { glyph: '∃', group: 'Quantificadores', monad: 'Existe (algum ≠ 0)', shortcut: 'x' },
   { glyph: '∄', group: 'Quantificadores', monad: 'Não existe (nenhum ≠ 0)', shortcut: 'n' },
+
   { glyph: '⍳', group: 'Vetores', monad: 'Iota (1…n)', shortcut: 'i' },
   { glyph: '≢', group: 'Vetores', monad: 'Contagem', shortcut: 't' },
   { glyph: '⍴', group: 'Vetores', monad: 'Tamanho', shortcut: 'r' },
   { glyph: '⌽', group: 'Vetores', monad: 'Inverter', shortcut: 'q' },
   { glyph: ',', group: 'Vetores', dyad: 'Concatenar' },
   { glyph: '/', group: 'Vetores', monad: 'Reduzir (f/)', dyad: 'Comprimir' },
+
   { glyph: '+', group: 'Aritmética', dyad: 'Soma' },
   { glyph: '-', group: 'Aritmética', monad: 'Negar', dyad: 'Subtração' },
   { glyph: '×', group: 'Aritmética', monad: 'Sinal', dyad: 'Produto', shortcut: '-' },
@@ -160,6 +163,7 @@ export const GLYPHS: GlyphInfo[] = [
   { glyph: '⌈', group: 'Aritmética', dyad: 'Máximo', shortcut: 's' },
   { glyph: '⌊', group: 'Aritmética', dyad: 'Mínimo', shortcut: 'd' },
   { glyph: '|', group: 'Aritmética', monad: 'Valor absoluto' },
+
   { glyph: '=', group: 'Lógica', dyad: 'Igual', shortcut: '5' },
   { glyph: '≠', group: 'Lógica', dyad: 'Diferente', shortcut: '8' },
   { glyph: '<', group: 'Lógica', dyad: 'Menor', shortcut: '3' },
@@ -168,6 +172,7 @@ export const GLYPHS: GlyphInfo[] = [
   { glyph: '≥', group: 'Lógica', dyad: 'Maior ou igual', shortcut: '6' },
   { glyph: '∧', group: 'Lógica', dyad: 'E / MMC', shortcut: '0' },
   { glyph: '∨', group: 'Lógica', dyad: 'OU / MDC', shortcut: '9' },
+  { glyph: '⊕', group: 'Lógica', dyad: 'XOR', shortcut: '' },
 ];
 
 export const SHORTCUTS: Record<string, string> = {
