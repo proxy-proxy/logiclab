@@ -9,7 +9,7 @@ interface Props {
   onClear: () => void;
 }
 
-const GROUPS = ['Conjuntos', 'Vetores', 'Aritmética', 'Lógica'];
+const GROUPS = ['Conjuntos', 'Quantificadores', 'Vetores', 'Aritmética', 'Lógica'];
 
 export function Keyboard({ allowed, inputs, onInsert, onBackspace, onClear }: Props) {
   // mouseDown/preventDefault mantém o foco (e o cursor) no editor

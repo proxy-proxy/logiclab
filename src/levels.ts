@@ -35,9 +35,11 @@ export interface Group {
 
 export const GROUPS: Group[] = [
   { id: 'conjuntos', title: 'Teoria dos conjuntos', label: 'Fundamentos', desc: 'União, interseção, diferença, pertinência e inclusão' },
+  { id: 'relacoes', title: 'Relações entre conjuntos', label: 'Novos operadores', desc: 'Subconjunto, superconjunto e igualdade por inclusão' },
   { id: 'vetores', title: 'Vetores e reduções', label: 'Intermediário', desc: 'Contar, gerar e reduzir vetores' },
   { id: 'booleana', title: 'Álgebra booleana', label: 'Lógica digital', desc: 'Portas lógicas, De Morgan e somadores' },
   { id: 'aritmetica', title: 'Aritmética de vetores', label: 'Avançado', desc: 'Elemento a elemento, extremos, médias e MDC/MMC' },
+  { id: 'quantificadores', title: 'Quantificadores', label: 'Lógica de predicados', desc: 'Para todo (∀), existe (∃) e não existe (∄)' },
 ];
 
 export const isUnlocked = (l: Level, solved: Record<string, unknown>) => l.requires.every((r) => solved[r]);
@@ -623,6 +625,295 @@ const RAW: RawLevel[] = [
     allowed: ['∨', '∧', '/'],
     mode: 'exact', solution: '∧/A',
     cases: [{ A: [2, 3, 4] }, { A: [5, 10] }, { A: [7] }, { A: [4, 6, 8] }],
+  },
+
+  /* ───────── Teoria dos conjuntos: diferença simétrica (△) ───────── */
+  {
+    id: 'c-delta', title: 'Diferença simétrica (△)',
+    group: 'conjuntos', requires: ['c-demorgan'], at: [9, 0],
+    brief: 'Produza os elementos que estão em A ou em B, mas não nos dois — agora com o operador △.',
+    hints: [
+      '△ já é a diferença simétrica: devolve o que sobra de cada lado depois de tirar o que é comum.',
+      'Use (A △ B).',
+    ],
+    inputs: ['A', 'B'],
+    allowed: ['∩', '∪', '~', '△'],
+    mode: 'set', solution: 'A△B',
+    cases: [
+      { A: [1, 2, 3, 4], B: [3, 4, 5, 6] }, { A: [1, 2], B: [1, 2] },
+      { A: [], B: [4, 5] }, { A: [10, 20, 30], B: [20, 40] },
+    ],
+  },
+  {
+    id: 'c-delta3', title: 'Em número ímpar de conjuntos',
+    group: 'conjuntos', requires: ['c-delta'], at: [10, 0],
+    brief: 'Produza os elementos que aparecem em um número ímpar dos conjuntos A, B e C (em exatamente um ou nos três).',
+    hints: [
+      '△ é associativa: um elemento sobrevive a cada △ em que aparece um número ímpar de vezes.',
+      'Encadeie dois △: (A △ B △ C).',
+    ],
+    inputs: ['A', 'B', 'C'],
+    allowed: ['∩', '∪', '~', '△'],
+    mode: 'set', solution: 'A△B△C',
+    cases: [
+      { A: [1, 2, 3, 4], B: [2, 3, 5], C: [3, 4, 6] }, { A: [1, 2], B: [1, 2], C: [1, 2] },
+      { A: [1], B: [2], C: [3] }, { A: [], B: [5, 6], C: [6] },
+    ],
+  },
+  {
+    id: 'c-delta-inv', title: 'Desfazer △',
+    group: 'conjuntos', requires: ['c-incl-excl', 'c-delta'], at: [9, 1],
+    brief: 'D é a diferença simétrica de A e B (D = A △ B). Dados D e B, recupere A.',
+    hints: [
+      'Aplicar △ com o mesmo conjunto duas vezes desfaz a operação: (A △ B) △ B = A.',
+      'Use (D △ B).',
+    ],
+    inputs: ['D', 'B'],
+    allowed: ['∩', '∪', '~', '△'],
+    mode: 'set', solution: 'D△B',
+    cases: [
+      { D: [1, 2, 4, 5], B: [3, 4, 5] }, { D: [5, 6], B: [] },
+      { D: [], B: [1, 2, 3] }, { D: [7], B: [7] },
+    ],
+  },
+
+  /* ───────── Relações entre conjuntos ───────── */
+  {
+    id: 'r-sub', title: 'Operador ⊆',
+    group: 'relacoes', requires: ['c-igualdade'], at: [8, 3.1],
+    brief: 'Produza 1 se todo elemento de A está em B (A ⊆ B), senão 0 — agora com um operador próprio.',
+    hints: [
+      '⊆ faz a pergunta inteira de uma vez e devolve um único 0 ou 1. O conjunto vazio está contido em qualquer outro.',
+      'Use (A ⊆ B).',
+    ],
+    inputs: ['A', 'B'],
+    allowed: ['∩', '∪', '~', '∊', '⊆'],
+    mode: 'exact', solution: 'A⊆B',
+    cases: [
+      { A: [2, 4], B: [1, 2, 3, 4] }, { A: [2, 5], B: [1, 2, 3, 4] },
+      { A: [], B: [1] }, { A: [1, 2, 3], B: [3, 2, 1] }, { A: [1], B: [] },
+    ],
+  },
+  {
+    id: 'r-proper', title: 'Subconjunto próprio',
+    group: 'relacoes', requires: ['r-sub'], at: [9, 2.6],
+    brief: 'Produza 1 se A está contido em B e B tem pelo menos um elemento que não está em A (A ⊂ B), senão 0.',
+    hints: [
+      '⊂ é o subconjunto estrito: dois conjuntos iguais dão 0.',
+      'Use (A ⊂ B).',
+    ],
+    inputs: ['A', 'B'],
+    allowed: ['∩', '∪', '~', '∊', '⊆', '⊂'],
+    mode: 'exact', solution: 'A⊂B',
+    cases: [
+      { A: [1, 2], B: [1, 2, 3] }, { A: [1, 2], B: [2, 1] },
+      { A: [], B: [1] }, { A: [], B: [] }, { A: [3], B: [1, 2] },
+    ],
+  },
+  {
+    id: 'r-super', title: 'Superconjunto',
+    group: 'relacoes', requires: ['r-sub'], at: [9, 3.6],
+    brief: 'Produza 1 se A contém todos os elementos de B (A ⊇ B), senão 0.',
+    hints: [
+      '⊇ é o ⊆ lido ao contrário: o conjunto da esquerda é o maior.',
+      'Use (A ⊇ B).',
+    ],
+    inputs: ['A', 'B'],
+    allowed: ['∩', '∪', '~', '∊', '⊆', '⊇'],
+    mode: 'exact', solution: 'A⊇B',
+    cases: [
+      { A: [1, 2, 3, 4], B: [2, 4] }, { A: [1, 2], B: [2, 5] },
+      { A: [1], B: [] }, { A: [], B: [1] }, { A: [3, 1], B: [1, 3] },
+    ],
+  },
+  {
+    id: 'r-eq-sub', title: 'Igualdade por inclusão',
+    group: 'relacoes', requires: ['r-proper', 'r-super'], at: [10, 3.1],
+    brief: 'Dois conjuntos são iguais quando cada um está contido no outro. Produza 1 se A e B têm os mesmos elementos (ignorando ordem e repetições), senão 0.',
+    hints: [
+      'Verifique A ⊆ B e também B ⊆ A, e combine os dois resultados com ∧.',
+      'A expressão é lida da direita para a esquerda: use ((A ⊆ B) ∧ B ⊆ A).',
+    ],
+    inputs: ['A', 'B'],
+    allowed: ['⊆', '⊇', '∧', '~'],
+    mode: 'exact', solution: '(A⊆B)∧B⊆A',
+    cases: [
+      { A: [1, 2, 3], B: [3, 2, 1] }, { A: [1, 1, 2], B: [2, 1] },
+      { A: [1, 2], B: [1, 2, 3] }, { A: [], B: [] }, { A: [4], B: [5] },
+    ],
+  },
+  {
+    id: 'r-cadeia', title: 'Cadeia de inclusões',
+    group: 'relacoes', requires: ['r-eq-sub'], at: [11, 3.1],
+    brief: 'Produza 1 se A ⊂ B e também B ⊂ C (uma cadeia estrita de inclusões), senão 0.',
+    hints: [
+      'Faça duas comparações com ⊂ e combine-as com ∧.',
+      'Use ((A ⊂ B) ∧ B ⊂ C).',
+    ],
+    inputs: ['A', 'B', 'C'],
+    allowed: ['⊂', '⊆', '∧'],
+    mode: 'exact', solution: '(A⊂B)∧B⊂C',
+    cases: [
+      { A: [1], B: [1, 2], C: [1, 2, 3] }, { A: [1], B: [1], C: [1, 2] },
+      { A: [1], B: [1, 2], C: [2, 1] }, { A: [], B: [1], C: [1, 2] }, { A: [5], B: [1, 2], C: [1, 2, 5] },
+    ],
+  },
+
+  /* ───────── Quantificadores ───────── */
+  {
+    id: 'q-todos', title: 'Para todo (∀)',
+    group: 'quantificadores', requires: ['ar-positivos'], at: [6, 13],
+    brief: 'Produza 1 se todos os elementos de A são positivos, senão 0. Um vetor vazio satisfaz "para todo" (verdade por vacuidade).',
+    hints: [
+      '∀ recebe um vetor de 0/1 e devolve 1 somente se todos os valores forem diferentes de 0.',
+      'Compare primeiro e quantifique depois: ∀A>0.',
+    ],
+    inputs: ['A'],
+    allowed: ['>', '<', '=', '≥', '≤', '≠', '∀'],
+    mode: 'exact', solution: '∀A>0',
+    cases: [{ A: [1, 2, 3] }, { A: [3, -1, 2] }, { A: [] }, { A: [0, 5] }],
+  },
+  {
+    id: 'q-existe', title: 'Existe (∃)',
+    group: 'quantificadores', requires: ['q-todos'], at: [7, 12],
+    brief: 'Produza 1 se existe pelo menos um elemento negativo em A, senão 0. Num vetor vazio nada existe, então o resultado é 0.',
+    hints: [
+      '∃ devolve 1 se algum valor for diferente de 0.',
+      'Use ∃A<0.',
+    ],
+    inputs: ['A'],
+    allowed: ['>', '<', '=', '≥', '≤', '≠', '∀', '∃'],
+    mode: 'exact', solution: '∃A<0',
+    cases: [{ A: [3, -1, 2] }, { A: [1, 2] }, { A: [] }, { A: [-5] }],
+  },
+  {
+    id: 'q-nao', title: 'Não existe (∄)',
+    group: 'quantificadores', requires: ['q-todos'], at: [7, 14],
+    brief: 'Produza 1 se nenhum elemento de A é maior que 100, senão 0.',
+    hints: [
+      '∄ é o oposto de ∃: devolve 1 quando nenhum valor é diferente de 0.',
+      'Use ∄A>100.',
+    ],
+    inputs: ['A'],
+    allowed: ['>', '<', '=', '≥', '≤', '≠', '∀', '∃', '∄'],
+    mode: 'exact', solution: '∄A>100',
+    cases: [{ A: [1, 50, 100] }, { A: [101] }, { A: [] }, { A: [5, 200, 7] }],
+  },
+  {
+    id: 'q-dual', title: 'Dualidade ∀ / ∃',
+    group: 'quantificadores', requires: ['q-existe', 'q-nao'], at: [8, 13],
+    brief: 'Produza 1 se pelo menos um elemento de A não é positivo (é ≤ 0), usando apenas ∀ e ~ — sem ∃ nem ∄.',
+    hints: [
+      '"Nem todos são positivos" quer dizer o mesmo que "algum não é positivo".',
+      'Negue o ∀: ~∀A>0.',
+    ],
+    inputs: ['A'],
+    allowed: ['>', '<', '=', '≥', '≤', '≠', '∀', '~'],
+    mode: 'exact', solution: '~∀A>0',
+    cases: [{ A: [1, 2, 3] }, { A: [1, 0, 3] }, { A: [] }, { A: [-1] }],
+  },
+  {
+    id: 'q-pares', title: 'Todos pares',
+    group: 'quantificadores', requires: ['q-existe'], at: [8, 12],
+    brief: 'Produza 1 se todos os elementos de A são pares (o zero é par; um vetor vazio conta como verdadeiro).',
+    hints: [
+      'Aqui ∨ é o MDC, e o MDC de um número com 2 é 2 somente quando ele é par.',
+      'Monte a máscara (2=A∨2) e aplique ∀.',
+    ],
+    inputs: ['A'],
+    allowed: ['∨', '=', '≠', '>', '<', '∀', '∃', '∄'],
+    mode: 'exact', solution: '∀2=A∨2',
+    cases: [{ A: [2, 4, 6] }, { A: [2, 3] }, { A: [] }, { A: [0, 8] }, { A: [7] }],
+  },
+  {
+    id: 'q-iguais', title: 'Todos iguais',
+    group: 'quantificadores', requires: ['q-pares'], at: [9, 12],
+    brief: 'Produza 1 se todos os elementos de A são iguais entre si. A sempre terá pelo menos um elemento.',
+    hints: [
+      'Se todos são iguais, todos são iguais ao maior deles.',
+      'Compare A com o máximo e quantifique: ∀A=⌈/A.',
+    ],
+    inputs: ['A'],
+    allowed: ['⌈', '⌊', '/', '=', '≠', '∀', '∃', '∄'],
+    mode: 'exact', solution: '∀A=⌈/A',
+    cases: [{ A: [4, 4, 4] }, { A: [1, 2, 1] }, { A: [7] }, { A: [3, 3, 4] }],
+  },
+  {
+    id: 'q-um', title: 'Exatamente um (∃!)',
+    group: 'quantificadores', requires: ['q-nao'], at: [8, 14],
+    brief: 'Produza 1 se exatamente um elemento de A é positivo, senão 0.',
+    hints: [
+      '"Existe um único" é mais forte que ∃: não basta haver algum, tem de haver só um.',
+      'Conte os positivos e compare com 1: 1=+/A>0.',
+    ],
+    inputs: ['A'],
+    allowed: ['>', '<', '=', '+', '/', '≢', '∀', '∃', '∄'],
+    mode: 'exact', solution: '1=+/A>0',
+    cases: [{ A: [0, 5, -1] }, { A: [3, 4] }, { A: [] }, { A: [-2, -3] }, { A: [9] }],
+  },
+  {
+    id: 'q-pertencem', title: 'Todos de B estão em A',
+    group: 'quantificadores', requires: ['q-dual'], at: [9, 13],
+    brief: 'Produza 1 se todo elemento de B pertence a A, usando um quantificador.',
+    hints: [
+      '∊ marca com 1 cada elemento de B que está em A.',
+      'Use ∀B∊A.',
+    ],
+    inputs: ['A', 'B'],
+    allowed: ['∊', '∀', '∃', '∄', '~'],
+    mode: 'exact', solution: '∀B∊A',
+    cases: [
+      { A: [1, 2, 3, 4], B: [2, 4] }, { A: [1, 2], B: [2, 5] },
+      { A: [1], B: [] }, { A: [], B: [1] },
+    ],
+  },
+  {
+    id: 'q-algum', title: 'Algum em comum',
+    group: 'quantificadores', requires: ['q-pertencem'], at: [10, 12],
+    brief: 'Produza 1 se A e B têm pelo menos um elemento em comum, senão 0.',
+    hints: [
+      'Marque com ∊ quais elementos de A estão em B e pergunte se existe algum 1.',
+      'Use ∃A∊B.',
+    ],
+    inputs: ['A', 'B'],
+    allowed: ['∊', '∀', '∃', '∄', '~'],
+    mode: 'exact', solution: '∃A∊B',
+    cases: [
+      { A: [1, 2], B: [2, 3] }, { A: [1], B: [2] },
+      { A: [], B: [1] }, { A: [5, 5], B: [5] },
+    ],
+  },
+  {
+    id: 'q-nenhum', title: 'Nenhum em comum',
+    group: 'quantificadores', requires: ['q-pertencem'], at: [10, 14],
+    brief: 'Produza 1 se A e B não têm nenhum elemento em comum (são disjuntos), senão 0.',
+    hints: [
+      'É o oposto de "algum em comum".',
+      'Use ∄A∊B.',
+    ],
+    inputs: ['A', 'B'],
+    allowed: ['∊', '∀', '∃', '∄', '~'],
+    mode: 'exact', solution: '∄A∊B',
+    cases: [
+      { A: [1, 2], B: [3, 4] }, { A: [1, 2], B: [2, 3] },
+      { A: [], B: [] }, { A: [5], B: [5] },
+    ],
+  },
+  {
+    id: 'q-maior', title: 'Sempre há um maior',
+    group: 'quantificadores', requires: ['q-algum', 'q-nenhum'], at: [11, 13],
+    brief: 'Produza 1 se, para todo a em A, existe algum b em B com b > a. B nunca é vazio.',
+    hints: [
+      'Existe um b maior que a se, e somente se, o maior elemento de B é maior que a.',
+      'Compare A com o máximo de B e quantifique: ∀A<⌈/B.',
+    ],
+    inputs: ['A', 'B'],
+    allowed: ['<', '>', '⌈', '⌊', '/', '∀', '∃', '∄', '∊', '~'],
+    mode: 'exact', solution: '∀A<⌈/B',
+    cases: [
+      { A: [1, 2], B: [3] }, { A: [5], B: [1, 9] },
+      { A: [5, 9], B: [9, 2] }, { A: [], B: [1] }, { A: [0, -1], B: [-1, -5] },
+    ],
   },
 ];
 

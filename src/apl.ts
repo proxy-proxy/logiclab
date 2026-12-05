@@ -20,6 +20,7 @@ export class AplError extends Error {
 
 const bool = (b: boolean) => (b ? 1 : 0);
 const unique = (v: Val) => v.filter((x, i) => v.indexOf(x) === i);
+const subset = (a: Val, b: Val) => a.every((x) => b.includes(x));
 
 function int(x: number): number {
   if (!Number.isInteger(x)) throw new Error('Requer números inteiros.');
@@ -65,6 +66,11 @@ const dyadic: Record<string, (a: Val, b: Val) => Val> = {
   '∩': (a, b) => unique(a.filter((x) => b.includes(x))),
   '∪': (a, b) => unique([...a, ...b]),
   '~': (a, b) => a.filter((x) => !b.includes(x)),
+  '△': (a, b) => unique([...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))]), // diferença simétrica
+  '⊆': (a, b) => [bool(subset(a, b))],
+  '⊂': (a, b) => [bool(subset(a, b) && !subset(b, a))], // subconjunto próprio
+  '⊇': (a, b) => [bool(subset(b, a))],
+  '⊃': (a, b) => [bool(subset(b, a) && !subset(a, b))], // superconjunto próprio
   '∊': (a, b) => a.map((x) => bool(b.includes(x))),
   ',': (a, b) => [...a, ...b],
   '/': (a, b) => {
@@ -93,6 +99,10 @@ const monadic: Record<string, (a: Val) => Val> = {
   '≢': (a) => [a.length],
   '⌽': (a) => [...a].reverse(),
   '∪': unique,
+  // quantificadores: qualquer valor diferente de 0 conta como verdadeiro
+  '∀': (a) => [bool(a.every((x) => x !== 0))], // para todo (vazio → 1)
+  '∃': (a) => [bool(a.some((x) => x !== 0))], // existe (vazio → 0)
+  '∄': (a) => [bool(!a.some((x) => x !== 0))], // não existe (vazio → 1)
   '~': (a) =>
     a.map((x) => {
       if (x !== 0 && x !== 1) throw new Error('~ espera apenas 0 ou 1.');
@@ -100,7 +110,7 @@ const monadic: Record<string, (a: Val) => Val> = {
     }),
 };
 
-const identity: Record<string, Val> = { '+': [0], '-': [0], '×': [1], '∧': [1], '∨': [0], '∪': [], ',': [] };
+const identity: Record<string, Val> = { '+': [0], '-': [0], '×': [1], '∧': [1], '∨': [0], '∪': [], '△': [], ',': [] };
 
 function reduce(fn: string, a: Val): Val {
   if (!a.length) {
@@ -129,6 +139,14 @@ export const GLYPHS: GlyphInfo[] = [
   { glyph: '∪', group: 'Conjuntos', monad: 'Únicos', dyad: 'União', shortcut: 'v' },
   { glyph: '~', group: 'Conjuntos', monad: 'Não', dyad: 'Diferença' },
   { glyph: '∊', group: 'Conjuntos', dyad: 'Pertence', shortcut: 'e' },
+  { glyph: '△', group: 'Conjuntos', dyad: 'Diferença simétrica', shortcut: 'k' },
+  { glyph: '⊆', group: 'Conjuntos', dyad: 'Subconjunto (A ⊆ B)', shortcut: 'g' },
+  { glyph: '⊂', group: 'Conjuntos', dyad: 'Subconjunto próprio (A ⊂ B)', shortcut: 'f' },
+  { glyph: '⊇', group: 'Conjuntos', dyad: 'Superconjunto (A ⊇ B)', shortcut: 'h' },
+  { glyph: '⊃', group: 'Conjuntos', dyad: 'Superconjunto próprio (A ⊃ B)', shortcut: 'j' },
+  { glyph: '∀', group: 'Quantificadores', monad: 'Para todo (todos ≠ 0)', shortcut: 'a' },
+  { glyph: '∃', group: 'Quantificadores', monad: 'Existe (algum ≠ 0)', shortcut: 'x' },
+  { glyph: '∄', group: 'Quantificadores', monad: 'Não existe (nenhum ≠ 0)', shortcut: 'n' },
   { glyph: '⍳', group: 'Vetores', monad: 'Iota (1…n)', shortcut: 'i' },
   { glyph: '≢', group: 'Vetores', monad: 'Contagem', shortcut: 't' },
   { glyph: '⍴', group: 'Vetores', monad: 'Tamanho', shortcut: 'r' },
