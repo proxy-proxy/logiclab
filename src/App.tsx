@@ -64,6 +64,10 @@ export default function App() {
   const ci = Math.min(caseIdx, level.cases.length - 1); // o sandbox pode remover casos
 
   useEffect(() => {
+    setCenterTab('challenge');
+  }, [level.id]);
+
+  useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* ignore */ }
   }, [saved]);
 
@@ -220,7 +224,6 @@ export default function App() {
         <div className="brand">
           <span className="logo" aria-hidden="true">∩</span>
           <b>LogicLab</b>
-          <span className="tag">APL</span>
         </div>
 
         <div className="levelnav">
@@ -299,7 +302,7 @@ export default function App() {
         {/* ─────────── centro: circuito + abas de descrição/dicas ─────────── */}
         <section className="panel center">
           <h2>
-            {showTable ? 'Tabela-verdade' : 'Circuito'}
+            {showTable ? 'Tabela-verdade' : 'Árvore'}
             <span className="viewseg" role="radiogroup" aria-label="Visualização">
               {([['circuit', 'Circuito'], ['table', 'Tabela-verdade']] as const).map(([v, label]) => (
                 <button key={v} role="radio" aria-checked={centerView === v} className={centerView === v ? 'on' : ''} onClick={() => setCenterView(v)}>
@@ -307,7 +310,6 @@ export default function App() {
                 </button>
               ))}
             </span>
-            <span className="ro after">somente leitura</span>
           </h2>
 
           {showTable ? (
