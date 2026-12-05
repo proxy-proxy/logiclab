@@ -99,7 +99,9 @@ export function buildSandboxLevel(sb: SbData): SandboxLevel {
     id: SANDBOX_ID,
     title: 'Sandbox',
     brief: 'Modo livre: todos os operadores liberados. Defina suas entradas e seus casos de teste.',
-    hint: 'Cada valor é uma expressão APL: 1 2 3, ⍳5, ¯4 0 ou ⍬. Deixe a saída esperada em branco para só ver o resultado, sem verificar.',
+    hints: [
+      'Cada valor é uma expressão APL: 1 2 3, ⍳5, ¯4 0 ou ⍬. Deixe a saída esperada em branco para só ver o resultado, sem verificar.',
+    ],
     inputs: sb.inputs,
     allowed: [...ALL_GLYPHS],
     mode: sb.mode,
