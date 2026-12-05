@@ -46,7 +46,7 @@ function load(): Saved {
 const countChars = (src: string) => src.replace(/⍝.*$/gm, '').replace(/\s+/g, '').length;
 
 /** true quando a largura da tela é de celular/tablet pequeno (mesmo ponto de quebra do CSS) */
-function useIsMobile(max = 900) {
+function useIsMobile(max = 800) {
   const q = `(max-width: ${max}px)`;
   const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
   useEffect(() => {
