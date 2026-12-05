@@ -2,6 +2,8 @@ import { GLYPHS } from './apl';
 
 interface Props {
   allowed: Set<string>;
+  /** variáveis de entrada do nível */
+  inputs: string[];
   onInsert: (s: string) => void;
   onBackspace: () => void;
   onClear: () => void;
@@ -9,12 +11,24 @@ interface Props {
 
 const GROUPS = ['Conjuntos', 'Vetores', 'Aritmética', 'Lógica'];
 
-export function Keyboard({ allowed, onInsert, onBackspace, onClear }: Props) {
+export function Keyboard({ allowed, inputs, onInsert, onBackspace, onClear }: Props) {
   // mouseDown/preventDefault mantém o foco (e o cursor) no editor
   const keep = (e: React.MouseEvent) => e.preventDefault();
 
   return (
     <div className="kbd">
+      {inputs.length > 0 && (
+        <div className="kgroup">
+          <span className="klabel">Entradas</span>
+          <div className="krow">
+            {inputs.map((name) => (
+              <button key={name} className="key var" onMouseDown={keep} onClick={() => onInsert(name)} title={`entrada ${name}`}>
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {GROUPS.map((group) => {
         const keys = GLYPHS.filter((g) => g.group === group);
         return (
@@ -27,7 +41,7 @@ export function Keyboard({ allowed, onInsert, onBackspace, onClear }: Props) {
                   g.glyph,
                   g.monad && `monádico: ${g.monad}`,
                   g.dyad && `diádico: ${g.dyad}`,
-                  g.shortcut && `atalho: \` + ${g.shortcut}`,
+                  g.shortcut && `atalho: alt + ${g.shortcut}`,
                   !ok && '🔒 bloqueado neste nível',
                 ].filter(Boolean).join(' · ');
                 return (
@@ -54,8 +68,8 @@ export function Keyboard({ allowed, onInsert, onBackspace, onClear }: Props) {
           {[
             { s: '(', tip: 'abre parêntese' },
             { s: ')', tip: 'fecha parêntese' },
-            { s: '¯', tip: 'menos alto (número negativo) · atalho: ` + 2', k: '2' },
-            { s: '⍬', tip: 'zilde: vetor vazio · atalho: ` + ]', k: ']' },
+            { s: '¯', tip: 'menos alto (número negativo) · atalho: alt + 2', k: '2' },
+            { s: '⍬', tip: 'zilde: vetor vazio · atalho: alt + ]', k: ']' },
           ].map(({ s, tip, k }) => (
             <button key={s} className="key" onMouseDown={keep} onClick={() => onInsert(s)} title={tip}>
               {s}
